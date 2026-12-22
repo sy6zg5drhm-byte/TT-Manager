@@ -1,7 +1,7 @@
 // Service Worker V9.4 - cache-first cho file tĩnh; version.json luôn lấy từ mạng.
 // Khi phát hành bản mới: đổi CACHE (dùng tools/release.js) để trình duyệt cài bản mới.
-const CACHE = 'tt-mobile-v941';
-const V = '?v=941';
+const CACHE = 'tt-mobile-v942';
+const V = '?v=942';
 const FILES = ['./', 'index.html', 'style.css' + V, 'ui3d.css' + V, 'db.js' + V, 'app.js' + V, 'rev.js' + V, 'storage92.js' + V, 'sync.js' + V,
   'v6.js' + V, 'v8.js' + V, 'v81.js' + V, 'v84.js' + V, 'v91.js' + V, 'v93.js' + V,
   'lib/jsbarcode.min.js' + V, 'lib/qrcode.js' + V,

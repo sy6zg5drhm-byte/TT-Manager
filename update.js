@@ -1,7 +1,7 @@
 // V9.4 · Thông báo và cập nhật phiên bản mới (PWA). Quản lý phiên bản bằng file version.json trên máy chủ.
 // Cập nhật = trình duyệt tải bản mới vào bộ nhớ đệm (Service Worker), rồi nạp lại ứng dụng. Dữ liệu IndexedDB,
 // tài khoản, mã PIN và đăng nhập đồng bộ nằm ngoài bộ nhớ đệm nên KHÔNG bị ảnh hưởng, không cần xóa app.
-const APP_VERSION = '9.4.1', APP_BUILD = 941;     // đổi bằng: node tools/release.js <phiên bản> ...
+const APP_VERSION = '9.4.2', APP_BUILD = 942;     // đổi bằng: node tools/release.js <phiên bản> ...
 (() => {
   let info = null, busy = false, lastCheck = 0;
   const hasSW = 'serviceWorker' in navigator;

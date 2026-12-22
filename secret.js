@@ -103,49 +103,73 @@ function pad94(host, o = {}) {
   };
 }
 
-// ---------- Khối nhập trong form Tiếp nhận máy ----------
-let padCtl94 = null;
+// ---------- Phiếu nhận máy gọn: chỉ lưu mật khẩu khi khách đồng ý ----------
 function secretBlock94() {
   const ok = can('secret_write');
-  return `<div class="card" id="sec94box" style="margin:10px 0"><h3 style="margin-top:0">Mật khẩu thiết bị (không bắt buộc)</h3>
-  ${ok ? `<p class="note">Mật khẩu được mã hóa trước khi lưu và giới hạn theo phân quyền.</p>
-   <div class="seg" style="margin-top:10px"><button type="button" class="on" data-a="sc94tab" data-k="pat">Hình vẽ 3×3</button><button type="button" data-a="sc94tab" data-k="pin">Mã số</button><button type="button" data-a="sc94tab" data-k="text">Chữ và số</button></div>
-   <div id="sc_pat"><div id="sc_pad"></div><p class="note" id="sc_info" style="text-align:center;margin:0 0 8px">Vẽ hình mở khóa.</p><div class="row"><button type="button" class="sec sm" data-a="sc94clear">Xóa, vẽ lại</button><button type="button" class="sec sm" data-a="sc94play">Xem lại thứ tự</button></div></div>
-   <div id="sc_pin" hidden><label>Mật khẩu số (4 đến 16 chữ số)</label><div class="row"><input id="sc_pinv" type="password" inputmode="numeric" maxlength="16" autocomplete="off"><button type="button" class="sec fit" data-a="sc94eye">Hiện</button></div></div>
-   <div id="sc_text" hidden><label>Mật khẩu chữ và số</label><input id="sc_textv" type="password" maxlength="64" autocomplete="off"><button type="button" class="sec sm" data-a="sc94textEye">Hiện / Ẩn</button></div>` : '<p class="note">Bạn chưa được cấp quyền ghi mật khẩu thiết bị.</p>'}</div>`;
+  return `<div class="card sec-consent94" style="margin:10px 0;padding:10px">
+    <label class="ckl" style="font-weight:700"><input type="checkbox" id="sc_consent"> Khách hàng đồng ý lưu mật khẩu thiết bị</label>
+    <div id="sc_fields" hidden>
+      ${ok ? `<p class="note">Mật khẩu được mã hóa trước khi lưu và giới hạn theo phân quyền.</p>
+        <label>Loại mật khẩu</label><select id="sc_kind"><option value="pin">Mật khẩu số</option><option value="text">Mật khẩu chữ và số</option></select>
+        <label id="sc_label">Mật khẩu số (4–16 chữ số)</label>
+        <input id="sc_value" type="password" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Nhập mật khẩu khách cung cấp">
+        <small class="note">Không nhập nếu khách không cung cấp hoặc không đồng ý lưu.</small>` : '<p class="note">Tài khoản chưa được cấp quyền ghi mật khẩu thiết bị.</p>'}
+    </div>
+  </div>`;
 }
 function readSecretForm94() {
-  if (!$('#sc_pinv') && !$('#sc_textv') && !padCtl94) return null;
-  const pat = padCtl94 ? padCtl94.get() : [], pin = ($('#sc_pinv')?.value || '').replace(/\D/g, ''), password = ($('#sc_textv')?.value || '').trim();
-  if (!pat.length && !pin && !password) return null;
-  if (pat.length && pat.length < 4) throw new Error('Hình vẽ cần nối ít nhất 4 điểm');
-  if (pin && (pin.length < 4 || pin.length > 16)) throw new Error('Mật khẩu số cần 4 đến 16 chữ số');
-  return { pattern: pat.join('-'), pin, password };
-}
-function initPad94() {
-  const host = $('#sc_pad'); if (!host) return;
-  padCtl94 = pad94(host, { onChange: s => { const i = $('#sc_info'); if (i) i.textContent = s.length ? 'Thứ tự: ' + s.join(' → ') : 'Vẽ hình mở khóa.'; } });
+  if (!$('#sc_consent')?.checked || !can('secret_write')) return null;
+  const kind = $('#sc_kind')?.value || 'pin';
+  const value = ($('#sc_value')?.value || '').trim();
+  if (!value) return null;
+  if (kind === 'pin') {
+    if (!/^\d{4,16}$/.test(value)) throw new Error('Mật khẩu số cần từ 4 đến 16 chữ số');
+    return { pin: value };
+  }
+  if (value.length > 64) throw new Error('Mật khẩu chữ và số tối đa 64 ký tự');
+  return { password: value };
 }
 
-// ---------- Gắn vào form Tiếp nhận máy và lưu phiếu ----------
+// Thay giao diện nhận máy cũ bằng biểu mẫu ngắn; giữ nguyên ID mà rSave gốc đang sử dụng.
 const rForm94base = rForm;
 rForm = function () {
-  rForm94base(); padCtl94 = null;
-  const box = document.querySelector('#sheet>div'); if (!box) return;
-  box.querySelectorAll('small').forEach(s => { if (/mật khẩu máy/i.test(s.textContent)) s.remove(); });
-  const f = (i, l, t = 'text') => `<label>${l}</label><input id="${i}" type="${t}">`;
-  const extra = `<label>Loại thiết bị</label><select id="x_type"><option>Điện thoại</option><option>Máy tính bảng</option><option>Laptop</option><option>Đồng hồ thông minh</option><option>Tai nghe / loa</option><option>Khác</option></select>
-   ${f('x_cond', 'Tình trạng máy khi nhận')}${f('x_acc', 'Phụ kiện đi kèm')}
-   <p class="note" style="margin:0 0 8px">Mã phiếu tự động tạo khi lưu · Nhân viên tiếp nhận: <b>${esc(ME())}</b> · Giờ nhận: giờ lúc lưu phiếu</p>${secretBlock94()}`;
-  const rows = box.querySelectorAll(':scope>.row'), last = rows[rows.length - 1];
-  last ? last.insertAdjacentHTML('beforebegin', extra) : box.insertAdjacentHTML('beforeend', extra);
-  initPad94();
+  padCtl94 = null;
+  const f = (i, l, t = 'text', extra = '') => `<label>${l}</label><input id="${i}" type="${t}" ${extra}>`;
+  sheet(`<h2>Tiếp nhận máy sửa chữa</h2>
+    ${f('r_c', 'Tên khách hàng *')}
+    ${f('r_p', 'Số điện thoại', 'tel', 'inputmode="tel"')}
+    ${f('r_m', 'Tên máy / dòng máy *', 'text', 'placeholder="Ví dụ: iPhone 13 Pro"')}
+    <label>Lỗi cần sửa</label><textarea id="r_i" rows="2" placeholder="Khách mô tả lỗi cần sửa"></textarea>
+    <label>Tình trạng máy khi nhận</label><textarea id="r_pre" rows="2" placeholder="Mô tả tình trạng bên ngoài hoặc hư hỏng có sẵn"></textarea>
+    ${f('r_l', 'Tiền sửa dự kiến (đồng)', 'number', 'min="0" inputmode="numeric"')}
+    ${f('r_d', 'Tiền đặt cọc (đồng)', 'number', 'min="0" inputmode="numeric"')}
+    <label>Phương thức đặt cọc</label><select id="r_dm"><option value="cash">Tiền mặt</option><option value="transfer">Chuyển khoản</option></select>
+    ${f('r_warranty', 'Bảo hành dự kiến (ngày)', 'number', 'min="0"')}
+    <label>Ghi chú</label><textarea id="r_note" rows="2" placeholder="Thông tin cần lưu ý"></textarea>
+    <p class="note" style="margin:4px 0">Mã phiếu và nhân viên tiếp nhận được ghi tự động: <b>${esc(ME())}</b>.</p>
+    <input id="r_s" type="hidden" value=""><input id="r_checknote" type="hidden" value=""><input id="r_accessories" type="hidden" value="">
+    ${secretBlock94()}
+    <div class="row"><button class="sec" data-a="close">Hủy</button><button data-a="rsave">Lưu và in biên nhận</button></div>`);
 };
 
+document.addEventListener('change', e => {
+  if (e.target.id === 'sc_consent') {
+    const box = $('#sc_fields'); if (box) box.hidden = !e.target.checked;
+    if (!e.target.checked && $('#sc_value')) $('#sc_value').value = '';
+  }
+  if (e.target.id === 'sc_kind') {
+    const pin = e.target.value === 'pin';
+    const label = $('#sc_label'), input = $('#sc_value');
+    if (label) label.textContent = pin ? 'Mật khẩu số (4–16 chữ số)' : 'Mật khẩu chữ và số';
+    if (input) { input.value = ''; input.inputMode = pin ? 'numeric' : 'text'; input.maxLength = pin ? 16 : 64; }
+  }
+});
+
+// ---------- Lưu phiếu: giữ nguyên luồng lưu và nhật ký hiện có ----------
 const rSave94base = rSave;
 rSave = async function () {
   let sec = null;
-  const x = { deviceType: $('#x_type')?.value || '', condition: ($('#x_cond')?.value || '').trim(), accessories: ($('#x_acc')?.value || '').trim() };
+  const x = { deviceType: 'Điện thoại', condition: ($('#r_pre')?.value || '').trim(), accessories: '' };
   try { sec = readSecretForm94(); } catch (e) { return toast(e.message); }
   let enc = null;
   if (sec) { try { enc = await encSecret94(sec); } catch (e) { return toast(e.message); } }
@@ -155,10 +179,10 @@ rSave = async function () {
   const id = st.rid;
   try {
     await DB.tx(['repairs'], async h => { const r = await h.get('repairs', id); if (!r) return; Object.assign(r, x); h.put('repairs', r); });
-    if (enc) await DB.put('secrets', { id, enc, kinds: [sec.pattern ? 'pattern' : '', sec.pin ? 'pin' : '', sec.password ? 'password' : ''].filter(Boolean), ts: Date.now(), by: ME() });
-    await audit94('Tạo phiếu nhận máy', id, sec ? 'có ghi mật khẩu thiết bị' : '');
+    if (enc) await DB.put('secrets', { id, enc, kinds: [sec.pin ? 'pin' : '', sec.password ? 'password' : ''].filter(Boolean), ts: Date.now(), by: ME(), customerConsent: true });
+    await audit94('Tạo phiếu nhận máy', id, sec ? 'khách đồng ý lưu mật khẩu thiết bị' : '');
     render();
-    if (typeof openReceipt94 === 'function') await openReceipt94(id, sec);
+    if (typeof openReceipt94 === 'function') await openReceipt94(id);
   } catch (e) { toast('Phiếu đã lưu nhưng chưa mở được bản in: ' + e.message); }
 };
 

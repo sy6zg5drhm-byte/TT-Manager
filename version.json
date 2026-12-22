@@ -1,12 +1,11 @@
 {
-  "version": "9.4.1",
-  "build": 941,
-  "date": "2026-12-18",
+  "version": "9.4.2",
+  "build": 942,
+  "date": "2026-12-22",
   "mandatory": false,
   "minBuild": 0,
   "notes": [
-    "Thiết kế lại biên nhận Trần Thanh",
-    "Lưu và mở in ngay khi nhận máy",
-    "Tách mục in tem sản phẩm"
+    "Rút gọn phiếu nhận máy, chỉ lưu mật khẩu khi khách đồng ý",
+    "Tinh gọn biên nhận 80 mm, bổ sung tiền sửa và bảo hành"
   ]
 }
