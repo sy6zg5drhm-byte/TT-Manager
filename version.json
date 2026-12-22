@@ -1,0 +1,12 @@
+{
+  "version": "9.4.1",
+  "build": 941,
+  "date": "2026-12-18",
+  "mandatory": false,
+  "minBuild": 0,
+  "notes": [
+    "Thiết kế lại biên nhận Trần Thanh",
+    "Lưu và mở in ngay khi nhận máy",
+    "Tách mục in tem sản phẩm"
+  ]
+}
