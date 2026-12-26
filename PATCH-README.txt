@@ -1,9 +1,13 @@
-TT MOBILE MANAGER V9.4.5 – PATCH BỔ SUNG
+TT MOBILE MANAGER - PATCH V9.4.7
 
-Đây là gói cập nhật cho repository hiện tại, không phải ứng dụng đầy đủ.
-1. Giải nén gói.
-2. Chép các tệp trong thư mục TT-Mobile-Manager-main vào thư mục gốc repository GitHub, giữ nguyên cấu trúc và cho phép ghi đè.
-3. Commit changes và chờ GitHub Pages triển khai.
-4. Không xóa dữ liệu IndexedDB hoặc dữ liệu trình duyệt.
+Day la ban va bo sung tren ma nguon hien tai, khong phai ban dung lai toan bo ung dung.
 
-Gói gồm các thay đổi ở thông tin cửa hàng, điều chỉnh nội dung biên nhận và đồng bộ build 945.
+Cach cap nhat:
+1. Giai nen ZIP.
+2. Mo thu muc TT-Mobile-Manager-main.
+3. Sao chep cac file ben trong vao thu muc goc repository GitHub hien tai, giu nguyen duong dan va ghi de file trung ten.
+4. Commit va push len GitHub Pages/hosting dang dung.
+
+Khong xoa repository, khong xoa IndexedDB, khong xoa du lieu ung dung.
+
+Luu y: ban in su dung hop thoai in va driver cua he dieu hanh. Chua co giao tiep USB/LAN truc tiep tu trinh duyet; can cai driver RP80/365B tren may tinh.
