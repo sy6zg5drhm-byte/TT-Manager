@@ -7,7 +7,7 @@ const SEC_CLOSED94 = ['Đã giao máy', 'Đã hủy', 'Khách từ chối sửa'
 const te94 = new TextEncoder(), td94 = new TextDecoder();
 const b64e = u => { const a = new Uint8Array(u); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-let privKey94 = null, privTimer94 = null;
+let privKey94 = null, privTimer94 = null, padCtl94 = null;
 
 async function kdf94(pass, salt) {
   const k = await crypto.subtle.importKey('raw', te94.encode(pass), 'PBKDF2', false, ['deriveKey']);
@@ -109,17 +109,36 @@ function secretBlock94() {
   return `<div class="card sec-consent94" style="margin:10px 0;padding:10px">
     <label class="ckl" style="font-weight:700"><input type="checkbox" id="sc_consent"> Khách hàng đồng ý lưu mật khẩu thiết bị</label>
     <div id="sc_fields" hidden>
-      ${ok ? `<p class="note">Mật khẩu được mã hóa trước khi lưu và giới hạn theo phân quyền.</p>
-        <label>Loại mật khẩu</label><select id="sc_kind"><option value="pin">Mật khẩu số</option><option value="text">Mật khẩu chữ và số</option></select>
-        <label id="sc_label">Mật khẩu số (4–16 chữ số)</label>
-        <input id="sc_value" type="password" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Nhập mật khẩu khách cung cấp">
+      ${ok ? `<p class="note">Mật khẩu chỉ lưu khi khách đồng ý và được mã hóa trước khi lưu.</p>
+        <label>Loại mật khẩu</label><select id="sc_kind"><option value="pin">Mật khẩu số</option><option value="text">Mật khẩu chữ và số</option><option value="pattern">Mật khẩu hình vẽ</option></select>
+        <div id="sc_textwrap"><label id="sc_label">Mật khẩu số (4–16 chữ số)</label><input id="sc_value" type="password" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Nhập mật khẩu khách cung cấp"></div>
+        <div id="sc_patternwrap" hidden><label>Vẽ mật khẩu theo thứ tự các điểm (ít nhất 4 điểm)</label><div id="sc_pad" class="padwrap94"></div><p class="note" id="sc_seq">Chưa vẽ mật khẩu hình.</p><button type="button" class="sec sm" data-a="sc94clear">Xóa nét vẽ</button></div>
         <small class="note">Không nhập nếu khách không cung cấp hoặc không đồng ý lưu.</small>` : '<p class="note">Tài khoản chưa được cấp quyền ghi mật khẩu thiết bị.</p>'}
     </div>
   </div>`;
 }
+function initPad94() {
+  const kind = $('#sc_kind'), wrap = $('#sc_patternwrap'), text = $('#sc_textwrap'), host = $('#sc_pad');
+  if (!kind || !wrap || !text || !host) return;
+  const sync = () => {
+    const pattern = kind.value === 'pattern';
+    wrap.hidden = !pattern; text.hidden = pattern;
+    if (pattern && !padCtl94) padCtl94 = pad94(host, { onChange: seq => { const out = $('#sc_seq'); if (out) out.textContent = seq.length ? 'Thứ tự điểm: ' + seq.join(' → ') : 'Chưa vẽ mật khẩu hình.'; } });
+    if (!pattern) padCtl94 = null;
+    const pin = kind.value === 'pin', label = $('#sc_label'), input = $('#sc_value');
+    if (label) label.textContent = pin ? 'Mật khẩu số (4–16 chữ số)' : 'Mật khẩu chữ và số';
+    if (input) { input.value = ''; input.inputMode = pin ? 'numeric' : 'text'; input.maxLength = pin ? 16 : 64; }
+  };
+  kind.addEventListener('change', sync); sync();
+}
 function readSecretForm94() {
   if (!$('#sc_consent')?.checked || !can('secret_write')) return null;
   const kind = $('#sc_kind')?.value || 'pin';
+  if (kind === 'pattern') {
+    const seq = padCtl94?.get() || [];
+    if (seq.length < 4) throw new Error('Mật khẩu hình cần nối ít nhất 4 điểm');
+    return { pattern: seq.join('-') };
+  }
   const value = ($('#sc_value')?.value || '').trim();
   if (!value) return null;
   if (kind === 'pin') {
@@ -150,12 +169,13 @@ rForm = function () {
     <input id="r_s" type="hidden" value=""><input id="r_checknote" type="hidden" value=""><input id="r_accessories" type="hidden" value="">
     ${secretBlock94()}
     <div class="row"><button class="sec" data-a="close">Hủy</button><button data-a="rsave">Lưu và in biên nhận</button></div>`);
+  initPad94();
 };
 
 document.addEventListener('change', e => {
   if (e.target.id === 'sc_consent') {
     const box = $('#sc_fields'); if (box) box.hidden = !e.target.checked;
-    if (!e.target.checked && $('#sc_value')) $('#sc_value').value = '';
+    if (!e.target.checked) { if ($('#sc_value')) $('#sc_value').value = ''; if (padCtl94) padCtl94.clear(); }
   }
   if (e.target.id === 'sc_kind') {
     const pin = e.target.value === 'pin';
@@ -235,6 +255,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.a === 'sc94clear') { padCtl94 && padCtl94.clear(); const out = $('#sc_seq'); if (out) out.textContent = 'Chưa vẽ mật khẩu hình.'; }
   if (b.dataset.a === 'sc94playv') window.vpCtl94 && window.vpCtl94.play();
   if (b.dataset.a === 'vp94eye' || b.dataset.a === 'vp94text') { const p = b.dataset.a === 'vp94eye' ? $('#vp_pin') : $('#vp_text'); const hid = p.textContent === '••••'; p.textContent = hid ? p.dataset.v : '••••'; b.textContent = hid ? 'Ẩn' : 'Hiện'; }
 });

@@ -1,11 +1,14 @@
 {
-  "version": "9.4.2",
-  "build": 942,
-  "date": "2026-12-22",
+  "version": "9.4.7",
+  "build": 947,
+  "date": "2026-12-23",
   "mandatory": false,
   "minBuild": 0,
   "notes": [
-    "Rút gọn phiếu nhận máy, chỉ lưu mật khẩu khi khách đồng ý",
-    "Tinh gọn biên nhận 80 mm, bổ sung tiền sửa và bảo hành"
+    "Hoàn thiện thao tác vẽ và lưu mật khẩu hình 3×3 khi khách đồng ý",
+    "Giữ biểu mẫu nhận máy gọn, chỉ còn thông tin cần thiết và giá sửa chữa",
+    "Tăng cỡ chữ biên nhận, làm nổi bật tên cửa hàng và tiêu đề",
+    "Giữ nguyên hai địa chỉ cửa hàng và mục điều chỉnh biên nhận",
+    "Giữ nguyên dữ liệu và cơ chế cập nhật ứng dụng"
   ]
 }
